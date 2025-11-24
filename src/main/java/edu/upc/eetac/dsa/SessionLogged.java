@@ -1,13 +1,15 @@
 package edu.upc.eetac.dsa;
 
+import edu.upc.eetac.dsa.model.Employee;
 import org.apache.log4j.Logger;
 import sun.security.pkcs11.wrapper.CK_SESSION_INFO;
 
+import javax.naming.NameNotFoundException;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 
-// Un proxy
+// Es un decorador
 public class SessionLogged implements Session{
 
     Logger log = Logger.getLogger(SessionLogged.class);
@@ -27,14 +29,14 @@ public class SessionLogged implements Session{
         }
         catch (Exception e)
         {
-            log.warn("Error: " + e.getMessage());
+            log.error("Error: " + e.getMessage());
         }
 
         log.info("Object successfully saved.");
     }
 
     @Override
-    public void close() throws SQLException {
+    public void close(){
         try
         {
             log.info("Trying to close the session...");
@@ -43,12 +45,12 @@ public class SessionLogged implements Session{
         }
         catch (Exception e)
         {
-            log.warn("Error: " + e.getMessage());
+            log.error("Error: " + e.getMessage());
         }
     }
 
     @Override
-    public Object get(Class theClass, int ID) {
+    public Object get(Class theClass, int ID){
         //Object res = null;
         try
         {
@@ -57,7 +59,7 @@ public class SessionLogged implements Session{
         }
         catch (Exception e)
         {
-            log.warn("Error: " + e.getMessage());
+            log.error("Error: " + e.getMessage());
         }
         return null;
     }
@@ -72,7 +74,7 @@ public class SessionLogged implements Session{
         }
         catch (Exception e)
         {
-            log.warn("Error: " + e.getMessage());
+            log.error("Error: " + e.getMessage());
         }
     }
 
@@ -86,7 +88,7 @@ public class SessionLogged implements Session{
         }
         catch (Exception e)
         {
-            log.warn("Error: " + e.getMessage());
+            log.error("Error: " + e.getMessage());
         }
     }
 
@@ -95,11 +97,13 @@ public class SessionLogged implements Session{
         try
         {
             log.info("Selecting all " + theClass.getName());
-            return _session.findAll(theClass);
+            List<Object> res = _session.findAll(theClass);
+            log.info(String.format("%d objects were found.", res.size()));
+            return res;
         }
         catch (Exception e)
         {
-            log.warn("Error: " + e.getMessage());
+            log.error("Error: " + e.getMessage());
         }
         return null;
     }
@@ -109,7 +113,9 @@ public class SessionLogged implements Session{
         try
         {
             log.info(String.format("Selecting all %s with params: %s",theClass.getName(), params.toString()));
-            return _session.findAll(theClass,params);
+            List<Object> res = _session.findAll(theClass,params);
+            log.info(String.format("%d objects were found.", res.size()));
+            return res;
         }
         catch (Exception e)
         {
@@ -122,8 +128,10 @@ public class SessionLogged implements Session{
     public List<Object> query(String query, Class theClass, HashMap params) {
         try
         {
-            log.info("Custom query for the object " + theClass.getName());
-            return _session.query(query,theClass,params);
+            log.info(String.format("Custom query \" %s \" for the object %s",query ,theClass.getName()));
+            List<Object> res =  _session.query(query,theClass,params);
+            log.info(String.format("%d objects were found.", res.size()));
+            return res;
         }
         catch (Exception e)
         {

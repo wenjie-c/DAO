@@ -60,7 +60,7 @@ public class SessionImpl implements Session {
         conn.close();
     }
 
-    public Object get(Class theClass, int ID){
+    public Object get(Class theClass, int ID) throws NameNotFoundException {
 
         Object res = _cache.get(ID);
 
@@ -77,7 +77,7 @@ public class SessionImpl implements Session {
 
             ResultSet rs = pstm.executeQuery();
 
-            if(!rs.next()) throw new NameNotFoundException("ID no encontrado"); // next una vez, creo
+            if(!rs.next()) throw new NameNotFoundException("Objeto con id " + ID + " no fue encontrado."); // next una vez, creo
 
             String[] f =  ObjectHelper.getFields(res);
             for(int i = 0; i < f.length; i++)
@@ -87,16 +87,16 @@ public class SessionImpl implements Session {
 
             _cache.put(ID,res);
         }
-        catch (Exception e)
+        catch (SQLException | NoSuchFieldException | IllegalAccessException | NoSuchMethodException |
+               InvocationTargetException | InstantiationException e)
         {
-            e.printStackTrace();
+            e.printStackTrace(); // errores importantes
         }
-
 
         return res;
     }
 
-    public void update(Object object) {
+    public void update(Object object) throws NameNotFoundException {
         PreparedStatement pstm = null;
         Integer id = Utils.getKeyByValue(_cache,object);
         Object old = _cache.get(id);
@@ -130,7 +130,8 @@ public class SessionImpl implements Session {
 
 
         }
-        catch (Exception e)
+        catch (SQLException | NoSuchFieldException | IllegalAccessException | NoSuchMethodException |
+               InvocationTargetException e)
         {
             e.printStackTrace();
         }
@@ -170,12 +171,12 @@ public class SessionImpl implements Session {
 
             ResultSet rs = pstm.executeQuery();
 
-            while(!rs.next())
+            while(rs.next())
             {
                 Object buffer = theClass.getConstructor().newInstance();
                 for(int i = 0; i < fields.length; i++)
                 {
-                    ObjectHelper.setter(buffer,fields[i],rs.getInt(i+2));
+                    ObjectHelper.setter(buffer,fields[i],rs.getObject(i+2));
                 }
                 _cache.put(rs.getInt(1),buffer);
 
@@ -209,12 +210,12 @@ public class SessionImpl implements Session {
 
             ResultSet rs = pstm.executeQuery();
 
-            while(!rs.next())
+            while(rs.next())
             {
                 Object buffer = theClass.getConstructor().newInstance();
                 for(int i = 0; i < fields.length; i++)
                 {
-                    ObjectHelper.setter(buffer,fields[i],rs.getInt(i+2));
+                    ObjectHelper.setter(buffer,fields[i],rs.getObject(i+2));
                 }
                 _cache.put(rs.getInt(1),buffer);
 
@@ -267,7 +268,7 @@ public class SessionImpl implements Session {
 
             for(int i = 0; i < ordered.length; i++)
             {
-                pstm.setObject(i+1, params.get(ordered));
+                pstm.setObject(i+1, params.get(ordered[i]));
             }
 
             ResultSet rs = pstm.executeQuery();
