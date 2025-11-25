@@ -60,4 +60,21 @@ public class QueryHelperTest {
         Assert.assertEquals("SELECT * FROM Employee WHERE name = ?,surname = ?,salary = ?",
                 QueryHelper.createQyerySELECTSOME(Employee.class));
     }
+
+    @Test
+    public void testQueryInsertOneToMany()
+    {
+        Deparment a = new Deparment("Marketing","Anuncios y eso");
+        Employee b = new Employee("Carlos", "Ramos",2000);
+        Assert.assertEquals("INSERT INTO Employee (ID, DeparmentID, name, surname, salary) VALUES (?, 1, ?, ?, ?)",
+                QueryHelper.createQueryINSERTOneToMany(a,1,b));
+    }
+
+    @Test
+    public void testQueryInsertOneToOne() throws NoSuchFieldException, ClassNotFoundException, InvocationTargetException, IllegalAccessException, NoSuchMethodException {
+        Deparment b = new Deparment("Marketing","Anuncios y eso");
+        Employee a = new Employee("Carlos", "Ramos",2000);
+        Assert.assertEquals("INSERT INTO Employee (ID, DeparmentID, name, surname, salary) VALUES (?, (SELECT ID FROM Deparment WHERE name='Marketing',description='Anuncios y eso'), ?, ?, ?)",
+                QueryHelper.createQueryINSERTOneToOne(a,b));
+    }
 }

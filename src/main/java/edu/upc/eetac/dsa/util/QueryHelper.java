@@ -125,4 +125,79 @@ public class QueryHelper {
 
     // Todas las operaciones CRUD implementadas
 
+
+    //region Tablas relacionales
+
+    /**
+     * a = one
+     * b = many
+     * */
+    public static String createQueryINSERTOneToMany(Object a, Integer aID, Object b)
+    {
+        //StringBuffer sb = new StringBuffer();
+
+        String aParam = String.format("%sID",a.getClass().getSimpleName());
+
+        //region insert
+
+        StringBuffer sb = new StringBuffer("INSERT INTO ");
+        sb.append(b.getClass().getSimpleName()).append(" ");
+        sb.append("(");
+
+        String [] fields = ObjectHelper.getFields(b);
+
+        sb.append("ID").append(", ").append(aParam);
+        for (String field: fields) {
+            sb.append(", ").append(field);
+        }
+
+        sb.append(") VALUES (?").append(", " + aID.toString());
+
+        for (String field: fields) {
+            sb.append(", ?");
+        }
+
+        sb.append(")");
+
+
+
+        //endregion insert
+
+        return sb.toString();
+
+    }
+
+    /**
+     * Insert a which is bound with an existing b.
+     * */
+    public static String createQueryINSERTOneToOne(Object a, Object b) throws NoSuchFieldException, ClassNotFoundException, InvocationTargetException, IllegalAccessException, NoSuchMethodException {
+
+        String bParam = String.format("%sID",b.getClass().getSimpleName());
+
+        //region insert
+        StringBuffer sb = new StringBuffer("INSERT INTO ");
+        sb.append(a.getClass().getSimpleName()).append(" ");
+        sb.append("(");
+
+        String [] fields = ObjectHelper.getFields(a);
+
+        sb.append("ID").append(", ").append(bParam);
+        for (String field: fields) {
+            sb.append(", ").append(field);
+        }
+
+        sb.append(") VALUES (?").append(", (" + QueryHelper.createQuerySELECTID(b) + ")");
+
+        for (String field: fields) {
+            sb.append(", ?");
+        }
+
+        sb.append(")");
+
+        return sb.toString();
+        //endregion insert
+    }
+
+    //endregion Tablas relacionales
+
 }

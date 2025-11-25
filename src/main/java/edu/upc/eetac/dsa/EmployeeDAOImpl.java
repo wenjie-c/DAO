@@ -8,12 +8,13 @@ import java.util.List;
 
 public class EmployeeDAOImpl implements IEmployeeDAO {
 
+    String lang = "es";
 
     public int addEmployee(String name, String surname, double salary) throws SQLException {
         Session session = null;
         int employeeID = 0;
         try {
-            session = FactorySession.openSession();
+            session = FactorySession.openSession(lang);
             Employee employee = new Employee(name, surname, salary);
             session.save(employee);
         }
@@ -32,7 +33,7 @@ public class EmployeeDAOImpl implements IEmployeeDAO {
         Session session = null;
         Employee employee = null;
         try {
-            session = FactorySession.openSession();
+            session = FactorySession.openSession(lang);
             employee = (Employee)session.get(Employee.class, employeeID);
         }
         catch (Exception e) {
@@ -54,7 +55,7 @@ public class EmployeeDAOImpl implements IEmployeeDAO {
 
         Session session = null;
         try {
-            session = FactorySession.openSession();
+            session = FactorySession.openSession(lang);
             session.update(Employee.class);
         }
         catch (Exception e) {
@@ -70,7 +71,7 @@ public class EmployeeDAOImpl implements IEmployeeDAO {
         Employee employee = this.getEmployee(employeeID);
         Session session = null;
         try {
-            session = FactorySession.openSession();
+            session = FactorySession.openSession(lang);
             session.delete(Employee.class);
         }
         catch (Exception e) {
@@ -87,7 +88,7 @@ public class EmployeeDAOImpl implements IEmployeeDAO {
         Session session = null;
         List<Employee> employeeList=null;
         try {
-            session = FactorySession.openSession();
+            session = FactorySession.openSession(lang);
             employeeList = session.findAll(Employee.class);
         }
         catch (Exception e) {
@@ -105,7 +106,7 @@ public class EmployeeDAOImpl implements IEmployeeDAO {
         Session session = null;
         List<Employee> employeeList=null;
         try {
-            session = FactorySession.openSession();
+            session = FactorySession.openSession(lang);
 
             HashMap<String, Integer> params = new HashMap<String, Integer>();
             params.put("deptID", deptID);
